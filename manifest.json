@@ -1,0 +1,48 @@
+{
+    "name": "Focus Timer",
+    "short_name": "Focus",
+    "description": "A beautiful, feature-rich Focus Timer with task management, statistics, achievements, and ambient sounds.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#667eea",
+    "theme_color": "#667eea",
+    "orientation": "portrait-primary",
+    "categories": ["productivity", "utilities"],
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ],
+    "screenshots": [],
+    "shortcuts": [
+        {
+            "name": "Start Focus",
+            "short_name": "Focus",
+            "description": "Start a focus session",
+            "url": "/?mode=work",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>",
+                    "sizes": "any"
+                }
+            ]
+        },
+        {
+            "name": "Quick Break",
+            "short_name": "Break",
+            "description": "Take a short break",
+            "url": "/?mode=shortBreak",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>",
+                    "sizes": "any"
+                }
+            ]
+        }
+    ],
+    "related_applications": [],
+    "prefer_related_applications": false
+}

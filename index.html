@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A beautiful, feature-rich Focus Timer with task management, statistics, and ambient sounds.">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Focus Timer</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Manifest for PWA -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main" class="skip-link">Skip to main content</a>
+    
+    <!-- Focus Scene Background -->
+    <div id="sceneContainer" class="scene-container"></div>
+    
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">⏱️</span>
+                <span>Focus Timer</span>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn menu-btn" id="menuBtn" aria-label="Open menu" title="Menu">
+                    <span>☰</span>
+                    <span class="menu-label">Menu</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" role="complementary">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Menu</h2>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">×</button>
+            </div>
+            
+            <nav class="sidebar-tabs" role="tablist">
+                <button class="sidebar-tab active" data-tab="tasks" role="tab" aria-selected="true">Tasks</button>
+                <button class="sidebar-tab" data-tab="music" role="tab">Music</button>
+                <button class="sidebar-tab" data-tab="settings" role="tab">Settings</button>
+            </nav>
+            
+            <div class="sidebar-content">
+                <!-- Tasks Panel -->
+                <div class="sidebar-panel" id="tasksPanel" role="tabpanel">
+                    <div class="task-add">
+                        <input type="text" 
+                               id="taskInput" 
+                               class="task-add-input" 
+                               placeholder="What are you working on?"
+                               aria-label="Add new task">
+                        <button class="task-add-btn" id="taskAddBtn">Add</button>
+                    </div>
+                    <ul class="task-list" id="taskList" role="list"></ul>
+                </div>
+                
+                
+                <!-- Music Panel -->
+                <div class="sidebar-panel hidden" id="musicPanel" role="tabpanel">
+                    <!-- Ambient Sounds -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Ambient Sounds</h3>
+                        <div class="sound-item">
+                            <span class="sound-icon">🌊</span>
+                            <input type="range" 
+                                   class="sound-slider" 
+                                   data-sound="waves" 
+                                   min="0" 
+                                   max="1" 
+                                   step="0.1" 
+                                   value="0"
+                                   aria-label="Ocean waves volume">
+                            <span class="sound-label">Waves</span>
+                        </div>
+                        <div class="sound-item">
+                            <span class="sound-icon">🌧️</span>
+                            <input type="range" 
+                                   class="sound-slider" 
+                                   data-sound="rain" 
+                                   min="0" 
+                                   max="1" 
+                                   step="0.1" 
+                                   value="0"
+                                   aria-label="Rain volume">
+                            <span class="sound-label">Rain</span>
+                        </div>
+                        <div class="sound-item">
+                            <span class="sound-icon">💧</span>
+                            <input type="range" 
+                                   class="sound-slider" 
+                                   data-sound="waterfall" 
+                                   min="0" 
+                                   max="1" 
+                                   step="0.1" 
+                                   value="0"
+                                   aria-label="Waterfall volume">
+                            <span class="sound-label">Waterfall</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Spotify -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Spotify</h3>
+                        <p class="text-muted mb-md" style="font-size: 0.85rem;">Search for music on Spotify, then paste the URL here.</p>
+                        
+                        <!-- Search on Spotify Button -->
+                        <button id="spotifySearchBtn" style="width: 100%; padding: 12px; margin-bottom: 12px; background: #1DB954; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                            <span>🔍</span> Search on Spotify
+                        </button>
+                        
+                        <div class="task-add mb-md">
+                            <input type="text" 
+                                   id="spotifyUrl" 
+                                   class="task-add-input" 
+                                   placeholder="Paste Spotify URL..."
+                                   aria-label="Spotify URL">
+                            <button class="task-add-btn" id="spotifyLoadBtn">Load</button>
+                        </div>
+                        <div id="spotifyEmbed" style="border-radius: 12px; overflow: hidden; min-height: 80px;"></div>
+                        
+                        <!-- Save current section (shown when something is playing) -->
+                        <div id="saveCurrentSection" class="hidden" style="margin-top: 12px; display: flex; gap: 8px;">
+                            <input type="text" 
+                                   id="saveMusicName" 
+                                   class="settings-input" 
+                                   placeholder="Name this playlist..." 
+                                   style="flex: 1; padding: 10px 12px; font-size: 0.85rem;">
+                            <button id="saveCurrentBtn" class="save-current-btn" style="padding: 10px 16px; background: transparent; border: 2px solid var(--border-color); border-radius: 8px; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap;">
+                                ⭐ Save
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Saved Music Section -->
+                    <div class="settings-section mt-lg" id="savedMusicSection">
+                        <h3 class="settings-section-title">My Saved Music</h3>
+                        <div id="savedMusicList" style="display: flex; flex-direction: column; gap: 8px;">
+                            <p class="text-muted" style="font-size: 0.85rem; text-align: center; padding: 16px 0;">No saved music yet. Load a song or playlist and click "Save to My Music".</p>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section mt-lg">
+                        <h3 class="settings-section-title">Focus Playlists</h3>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <button class="spotify-preset" data-uri="playlist/37i9dQZF1DX8Uebhn9wzrS" style="padding: 10px; background: #1DB954; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                                🎵 Chill Hits
+                            </button>
+                            <button class="spotify-preset" data-uri="playlist/37i9dQZF1DX0SM0LYsmbMT" style="padding: 10px; background: #1DB954; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                                🎧 Lo-Fi Beats
+                            </button>
+                            <button class="spotify-preset" data-uri="playlist/37i9dQZF1DX4sWSpwq3LiO" style="padding: 10px; background: #1DB954; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                                🎹 Peaceful Piano
+                            </button>
+                            <button class="spotify-preset" data-uri="playlist/37i9dQZF1DWZeKCadgRdKQ" style="padding: 10px; background: #1DB954; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                                🧠 Deep Focus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Panel -->
+                <div class="sidebar-panel hidden" id="settingsPanel" role="tabpanel">
+                    <!-- Timer Settings -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Timer (minutes)</h3>
+                        <div class="settings-row">
+                            <label for="workDuration">Focus Duration</label>
+                            <input type="number" 
+                                   id="workDuration" 
+                                   class="settings-input" 
+                                   value="25" 
+                                   min="1" 
+                                   max="120">
+                        </div>
+                        <div class="settings-row">
+                            <label for="shortBreakDuration">Short Break</label>
+                            <input type="number" 
+                                   id="shortBreakDuration" 
+                                   class="settings-input" 
+                                   value="5" 
+                                   min="1" 
+                                   max="30">
+                        </div>
+                        <div class="settings-row">
+                            <label for="longBreakDuration">Long Break</label>
+                            <input type="number" 
+                                   id="longBreakDuration" 
+                                   class="settings-input" 
+                                   value="15" 
+                                   min="1" 
+                                   max="60">
+                        </div>
+                        <div class="settings-row">
+                            <label for="longBreakInterval">Long Break After</label>
+                            <select id="longBreakInterval" class="settings-select">
+                                <option value="0">Never</option>
+                                <option value="2">2 sessions</option>
+                                <option value="3">3 sessions</option>
+                                <option value="4" selected>4 sessions</option>
+                                <option value="5">5 sessions</option>
+                                <option value="6">6 sessions</option>
+                                <option value="8">8 sessions</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label for="dailyGoal">Daily Goal</label>
+                            <select id="dailyGoal" class="settings-select">
+                                <option value="0">No goal</option>
+                                <option value="2">2 sessions</option>
+                                <option value="4" selected>4 sessions</option>
+                                <option value="6">6 sessions</option>
+                                <option value="8">8 sessions</option>
+                                <option value="10">10 sessions</option>
+                                <option value="12">12 sessions</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Sound Settings -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Sound</h3>
+                        <div class="settings-row">
+                            <label>Ticking Sound</label>
+                            <div class="settings-toggle" id="tickingSound" role="switch" aria-checked="false"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Atmosphere Settings -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Atmosphere</h3>
+                        <div class="atmosphere-options">
+                            <button class="atmosphere-btn active" data-atmosphere="atmospheric">
+                                <span class="atmosphere-preview atmospheric-preview"></span>
+                                <span class="atmosphere-name">Atmospheric</span>
+                            </button>
+                            <button class="atmosphere-btn" data-atmosphere="black">
+                                <span class="atmosphere-preview black-preview"></span>
+                                <span class="atmosphere-name">Black</span>
+                            </button>
+                            <button class="atmosphere-btn" data-atmosphere="white">
+                                <span class="atmosphere-preview white-preview"></span>
+                                <span class="atmosphere-name">White</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Keyboard Shortcuts -->
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Keyboard Shortcuts</h3>
+                        <div class="shortcuts-grid">
+                            <div class="shortcut-row">
+                                <div class="shortcut-keys"><span class="key">Space</span></div>
+                                <span class="shortcut-desc">Start/Pause</span>
+                            </div>
+                            <div class="shortcut-row">
+                                <div class="shortcut-keys"><span class="key">R</span></div>
+                                <span class="shortcut-desc">Reset Timer</span>
+                            </div>
+                            <div class="shortcut-row">
+                                <div class="shortcut-keys"><span class="key">S</span></div>
+                                <span class="shortcut-desc">Skip Session</span>
+                            </div>
+                            <div class="shortcut-row">
+                                <div class="shortcut-keys"><span class="key">M</span></div>
+                                <span class="shortcut-desc">Toggle Menu</span>
+                            </div>
+                            <div class="shortcut-row">
+                                <div class="shortcut-keys">
+                                    <span class="key">1</span>
+                                    <span class="key">2</span>
+                                    <span class="key">3</span>
+                                </div>
+                                <span class="shortcut-desc">Switch Mode</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="main">
+            <div class="timer-card">
+                <!-- Session Type Label -->
+                <p class="session-type" id="sessionType">Focus Time</p>
+                
+                <!-- Mode Buttons -->
+                <div class="mode-buttons" role="group" aria-label="Timer modes">
+                    <button class="mode-btn active" data-mode="work">Focus</button>
+                    <button class="mode-btn" data-mode="shortBreak">Short Break</button>
+                    <button class="mode-btn" data-mode="longBreak">Long Break</button>
+                </div>
+                
+                <!-- Timer Display with Progress Ring -->
+                <div class="timer-wrapper">
+                    <div class="progress-ring" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                        <svg width="280" height="280" aria-hidden="true">
+                            <circle class="bg" cx="140" cy="140" r="130"></circle>
+                            <circle class="progress" id="progressCircle" cx="140" cy="140" r="130"></circle>
+                        </svg>
+                        <div class="timer-content">
+                            <div class="timer-display" id="timerDisplay" aria-live="polite" aria-atomic="true">25:00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Session Info -->
+                <div class="session-info">
+                    <div class="session-stat">
+                        <div class="session-stat-value" id="todayCount">0</div>
+                        <div class="session-stat-label">Today</div>
+                    </div>
+                    <div class="session-stat">
+                        <div class="session-stat-value" id="totalMinutes">0</div>
+                        <div class="session-stat-label">Minutes</div>
+                    </div>
+                </div>
+                
+                <!-- Session Counter -->
+                <div class="session-counter-wrapper">
+                    <p class="session-counter">
+                        <span id="sessionCounter">0 completed</span>
+                        <span class="session-goal" id="sessionGoal">/ 4</span>
+                    </p>
+                    <button class="reset-count-btn" id="resetCountBtn" title="Reset count">↺</button>
+                </div>
+                
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="btn btn-secondary btn-icon btn-skip" id="skipBtn" aria-label="Skip session" title="Skip">
+                        ⏭
+                    </button>
+                    <button class="btn btn-primary" id="startBtn">
+                        <span class="btn-icon-inner">▶</span> Start
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="resetBtn" aria-label="Reset timer" title="Reset">
+                        ↺
+                    </button>
+                </div>
+                
+                <!-- Current Task -->
+                <div class="task-input-wrapper">
+                    <div class="current-task" id="currentTask" role="button" tabindex="0" aria-label="Select task">
+                        <span class="current-task-icon">📋</span>
+                        <span class="current-task-text">Click to select a task...</span>
+                        <span>›</span>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-action" data-action="music" title="Music & Sounds">
+                        <span class="quick-action-icon">🎵</span>
+                        <span class="quick-action-label">Music</span>
+                    </button>
+                    <button class="quick-action" data-action="stats" title="View Statistics">
+                        <span class="quick-action-icon">📊</span>
+                        <span class="quick-action-label">Stats</span>
+                    </button>
+                    <button class="quick-action" data-action="fullscreen" title="Toggle Fullscreen">
+                        <span class="quick-action-icon">⛶</span>
+                        <span class="quick-action-label">Focus</span>
+                    </button>
+                    <button class="quick-action" data-action="settings" title="Settings">
+                        <span class="quick-action-icon">⚙️</span>
+                        <span class="quick-action-label">Settings</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer" aria-hidden="true"></div>
+    
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
